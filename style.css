@@ -11,7 +11,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(-45deg, #fee9f7, #e8f5fe, #fef2e8, #f0ffe8);
+    background: linear-gradient(-45deg, #08070d, #171120, #0d0e19, #1a0e19);
     background-size: 400% 400%;
     animation: gradientBG 15s ease infinite;
     font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
@@ -37,15 +37,15 @@ body {
 
 h1 {
     font-size: 3.5rem;
-    color: #ff69b4;
-    text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+    color: #fff4f8;
+    text-shadow: 0 2px 18px rgba(239, 204, 226, 0.2);
     margin-bottom: 2rem;
     opacity: 0;
 }
 
 .greeting {
     font-size: 1.5rem;
-    color: #8a2be2;
+    color: #efcce2;
     margin-bottom: 3rem;
     min-height: 2em;
 }
@@ -53,19 +53,19 @@ h1 {
 .cta-button {
     padding: 1rem 2rem;
     font-size: 1.2rem;
-    background: linear-gradient(45deg, #ff69b4, #ff99cc);
+    background: linear-gradient(45deg, #963d5a, #a43e62);
     border: none;
     border-radius: 50px;
     color: white;
     cursor: pointer;
-    box-shadow: 0 0 15px rgba(255, 105, 180, 0.5);
+    box-shadow: 0 8px 22px rgba(150, 61, 90, 0.25);
     transition: transform 0.3s, box-shadow 0.3s;
     opacity: 0;
 }
 
 .cta-button:hover {
     transform: scale(1.1);
-    box-shadow: 0 0 25px rgba(255, 105, 180, 0.7);
+    box-shadow: 0 12px 28px rgba(150, 61, 90, 0.35);
 }
 
 .floating {
