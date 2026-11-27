@@ -22,17 +22,22 @@
     }
 ];
 
-// State management
 let currentReasonIndex = 0;
 const reasonsContainer = document.getElementById('reasons-container');
 const shuffleButton = document.querySelector('.shuffle-button');
 const reasonCounter = document.querySelector('.reason-counter');
+const progressFill = document.querySelector('.progress-fill');
+const teddyHug = document.querySelector('.teddy-hug');
+const endingText = document.querySelector('.ending-text');
 let isTransitioning = false;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Create reason card with gif
 function createReasonCard(reason) {
     const card = document.createElement('div');
     card.className = 'reason-card';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Reveal memory');
     
     const text = document.createElement('div');
     text.className = 'reason-text';
@@ -42,20 +47,21 @@ function createReasonCard(reason) {
     gifOverlay.className = 'gif-overlay';
     gifOverlay.innerHTML = `<img src="${reason.gif}" alt="Friendship Memory">`;
     
-    card.appendChild(text);
-    card.appendChild(gifOverlay);
+    card.append(text, gifOverlay);
     
-    gsap.from(card, {
-        opacity: 0,
-        y: 50,
-        duration: 0.5,
-        ease: "back.out"
-    });
+    if (window.gsap && !reduceMotion) {
+        gsap.from(card, {
+            opacity: 0,
+            y: 36,
+            scale: 0.97,
+            duration: 0.65,
+            ease: 'back.out(1.35)'
+        });
+    }
 
     return card;
 }
 
-// Display new reason
 function displayNewReason() {
     if (isTransitioning) return;
     isTransitioning = true;
@@ -64,85 +70,123 @@ function displayNewReason() {
         const card = createReasonCard(reasons[currentReasonIndex]);
         reasonsContainer.appendChild(card);
         
-        // Update counter
-        reasonCounter.textContent = `Reason ${currentReasonIndex + 1} of ${reasons.length}`;
+        reasonCounter.textContent = `Wish ${currentReasonIndex + 1} of ${reasons.length}`;
+        progressFill.style.width = `${((currentReasonIndex + 1) / reasons.length) * 100}%`;
+        shuffleButton.setAttribute('aria-label', `${reasons.length - currentReasonIndex - 1} wishes remaining`);
         
         currentReasonIndex++;
 
-        // Check if we should transform the button
         if (currentReasonIndex === reasons.length) {
-            gsap.to(shuffleButton, {
-                scale: 1.1,
-                duration: 0.5,
-                ease: "elastic.out",
-                onComplete: () => {
-                    shuffleButton.textContent = "Enter Our Storylane 💫";
-                    shuffleButton.classList.add('story-mode');
-                    shuffleButton.addEventListener('click', () => {
-                        gsap.to('body', {
-                            opacity: 0,
-                            duration: 1,
-                            onComplete: () => {
-                                window.location.href = 'last.html'; // Replace with the actual URL of the next page
-                            }
-                        });
-                    });
-                }
-            });
+            finishReveal();
         }
 
-        // Create floating elements
         createFloatingElement();
         
         setTimeout(() => {
             isTransitioning = false;
-        }, 500);
-    } else {
-        // Handle navigation to new page or section
-        window.location.href = "#storylane";
-        // Or trigger your next page functionality
+        }, reduceMotion ? 50 : 500);
     }
 }
 
-// Initialize button click
-shuffleButton.addEventListener('click', () => {
-    gsap.to(shuffleButton, {
-        scale: 0.9,
-        duration: 0.1,
-        yoyo: true,
-        repeat: 1
-    });
-    displayNewReason();
-});
-
-// Floating elements function (same as before)
 function createFloatingElement() {
+    if (reduceMotion) return;
+
     const elements = ['🌸', '✨', '💖', '🦋', '⭐'];
     const element = document.createElement('div');
     element.className = 'floating';
     element.textContent = elements[Math.floor(Math.random() * elements.length)];
-    element.style.left = Math.random() * window.innerWidth + 'px';
-    element.style.top = Math.random() * window.innerHeight + 'px';
+    element.style.left = `${Math.random() * 100}%`;
+    element.style.top = `${30 + Math.random() * 55}%`;
     element.style.fontSize = (Math.random() * 20 + 10) + 'px';
     document.body.appendChild(element);
 
     gsap.to(element, {
-        y: -500,
-        duration: Math.random() * 10 + 10,
+        y: -(280 + Math.random() * 320),
+        x: (Math.random() - 0.5) * 100,
+        rotation: Math.random() * 30 - 15,
+        duration: 8 + Math.random() * 5,
         opacity: 0,
         onComplete: () => element.remove()
     });
 }
 
-// Custom cursor (same as before)
-const cursor = document.querySelector('.custom-cursor');
-document.addEventListener('mousemove', (e) => {
-    gsap.to(cursor, {
-        x: e.clientX - 15,
-        y: e.clientY - 15,
-        duration: 0.2
-    });
-});
+function finishReveal() {
+    if (window.gsap && !reduceMotion) {
+        gsap.to(teddyHug, {
+            scale: 1,
+            delay: 0.25,
+            duration: 0.8,
+            ease: 'back.out(1.7)'
+        });
+        gsap.to(endingText, {
+            opacity: 1,
+            y: 0,
+            delay: 0.45,
+            duration: 0.7,
+            ease: 'power3.out'
+        });
+        gsap.to(shuffleButton, {
+            scale: 1.08,
+            duration: 0.5,
+            ease: 'elastic.out'
+        });
+    } else {
+        teddyHug.style.transform = 'scale(1)';
+        endingText.style.opacity = '1';
+    }
 
-// Create initial floating elements
-setInterval(createFloatingElement, 2000);
+    shuffleButton.innerHTML = 'Enter our storylane <span aria-hidden="true">✦</span>';
+    shuffleButton.classList.add('story-mode');
+    shuffleButton.setAttribute('aria-label', 'Enter the storylane');
+}
+
+function revealOrNavigate() {
+    if (currentReasonIndex >= reasons.length) {
+        enterStorylane();
+        return;
+    }
+
+    if (window.gsap && !reduceMotion) {
+        gsap.to(shuffleButton, {
+            scale: 0.94,
+            duration: 0.12,
+            yoyo: true,
+            repeat: 1
+        });
+    }
+    displayNewReason();
+}
+
+function enterStorylane() {
+    if (window.gsap && !reduceMotion) {
+        gsap.to('.container', {
+            opacity: 0,
+            y: -18,
+            duration: 0.75,
+            ease: 'power2.in',
+            onComplete: () => {
+                window.location.href = 'last.html';
+            }
+        });
+    } else {
+        window.location.href = 'last.html';
+    }
+}
+
+shuffleButton.addEventListener('click', revealOrNavigate);
+
+const cursor = document.querySelector('.custom-cursor');
+if (cursor && window.matchMedia('(hover: hover)').matches) {
+    document.addEventListener('mousemove', (event) => {
+        gsap.to(cursor, {
+            x: event.clientX - 13,
+            y: event.clientY - 13,
+            duration: 0.18,
+            overwrite: true
+        });
+    });
+}
+
+if (!reduceMotion) {
+    setInterval(createFloatingElement, 2200);
+}
