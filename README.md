@@ -6,7 +6,7 @@ A polished, interactive birthday website created with HTML, CSS, and JavaScript.
 
 Visit the deployed website:
 
-<https://nikitayadav19.github.io/HappyBirthdayGF/>
+<https://kiranjadi.github.io/Happy-birthday-website-/>
 
 ## Website Journey
 
